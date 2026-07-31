@@ -1,0 +1,139 @@
+<section class="app-section active-view">
+  <div class="section-heading">
+    <div>
+      <h2>New Troubleshooting Issue</h2>
+      <p>Enter structured details or paste the customer problem statement.</p>
+    </div>
+    <div class="section-actions">
+      <div class="completion-meter" aria-label="Intake completeness">
+        <span><oj-bind-text value="[[shell.triageMeta]]"></oj-bind-text></span>
+        <oj-progress-bar value="[[shell.intakeCompleteness]]" max="100"></oj-progress-bar>
+      </div>
+      <span class="mini-pill">
+        Severity: <oj-bind-text value="[[shell.suggestedSeverity]]"></oj-bind-text>
+      </span>
+      <oj-button on-oj-action="[[shell.generateTriage]]" chroming="callToAction" disabled="[[shell.isAiGenerating]]">
+        <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-checkmark"></span>
+        Generate Triage Plan
+      </oj-button>
+    </div>
+  </div>
+
+  <div class="app-grid">
+    <oj-validation-group id="intakeValidation">
+      <oj-form-layout
+        class="app-card jet-form-card"
+        max-columns="2"
+        direction="row"
+        label-edge="top"
+        label-wrapping="wrap"
+        user-assistance-density="compact">
+        <div class="required-alert full-field" data-bind="visible: shell.showRequiredAlert">
+          <strong>Required fields must be filled.</strong>
+          <span>Fill in Troubleshooting Area, Customer / Account, Environment, and Issue Summary before generating or saving.</span>
+        </div>
+        <oj-input-text id="issueTypeInput" label-hint="Troubleshooting Area" value="{{shell.issueType}}" required="true" placeholder="Required: network, auth, API, database, performance, storage, etc." data-bind="css: { 'required-missing': shell.isRequiredMissing(shell.issueType) }"></oj-input-text>
+        <oj-input-text id="customerInput" label-hint="Customer / Account" value="{{shell.customer}}" required="true" placeholder="Required: customer or account name" data-bind="css: { 'required-missing': shell.isRequiredMissing(shell.customer) }"></oj-input-text>
+        <oj-input-text id="environmentInput" label-hint="Environment" value="{{shell.environment}}" required="true" placeholder="Required: production, staging, dev, region, or tenancy" data-bind="css: { 'required-missing': shell.isRequiredMissing(shell.environment) }"></oj-input-text>
+        <oj-input-text id="issueSummaryInput" label-hint="Issue Summary" value="{{shell.issueSummary}}" required="true" placeholder="Required: one-sentence issue or symptom" data-bind="css: { 'required-missing': shell.isRequiredMissing(shell.issueSummary) }"></oj-input-text>
+        <oj-input-text label-hint="Source / Caller / Affected Path" value="{{shell.source}}" placeholder="Affected user, app, host, service, subnet, or workflow"></oj-input-text>
+        <oj-input-text label-hint="Affected System / Resource" value="{{shell.destination}}" placeholder="Endpoint, API, database, service, bucket, app, or resource"></oj-input-text>
+        <oj-input-text label-hint="Failing Operation / Protocol / Port" value="{{shell.protocolPort}}" placeholder="Request, workflow, protocol/port, job, query, or action"></oj-input-text>
+        <oj-input-text label-hint="Error Message" value="{{shell.errorMessage}}" placeholder="Exact error, status code, request ID, or log line"></oj-input-text>
+        <oj-input-text label-hint="Business Impact" value="{{shell.businessImpact}}" placeholder="Users affected, severity, SLA, revenue, or customer impact"></oj-input-text>
+        <oj-input-text label-hint="Start Time" value="{{shell.startTime}}" placeholder="When it started, timezone, and last-known-good time"></oj-input-text>
+        <oj-input-text label-hint="Recent Changes" value="{{shell.recentChanges}}" placeholder="Release, config, policy, data, network, or access changes"></oj-input-text>
+        <oj-text-area class="full-field" label-hint="Free-text Issue Description" value="{{shell.freeText}}" rows="6" placeholder="Paste the customer problem statement, timeline, affected users or services, recent changes, and what has already been tried."></oj-text-area>
+        <oj-text-area class="full-field" label-hint="Evidence Collected" value="{{shell.evidence}}" rows="6" placeholder="Paste diagnostics, logs, command output, request IDs, metrics, audit entries, reproduction steps, or screenshots notes."></oj-text-area>
+      </oj-form-layout>
+    </oj-validation-group>
+
+    <article class="app-card output-card">
+      <div class="output-header">
+        <div>
+          <h3><oj-bind-text value="[[shell.triageOutputTitle]]"></oj-bind-text></h3>
+          <p><oj-bind-text value="[[shell.triageOutputMeta]]"></oj-bind-text></p>
+        </div>
+        <div class="output-actions">
+          <oj-button on-oj-action="[[shell.copyTriage]]" chroming="outlined">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-list"></span>
+            Copy
+          </oj-button>
+          <label class="format-control">
+            <span>Format</span>
+            <select data-bind="value: shell.triageExportFormat" aria-label="Triage export format">
+              <option value="pdf">PDF</option>
+              <option value="docx">DOCX</option>
+            </select>
+          </label>
+          <oj-button on-oj-action="[[shell.exportTriage]]" chroming="outlined">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-download"></span>
+            Save As
+          </oj-button>
+          <oj-button on-oj-action="[[shell.redactTriageOutput]]" chroming="outlined" title="Masks known form values, emails, URLs, IPs, IDs, and token-shaped text. Unredact restores the current-session original.">
+            <oj-bind-text value="[[shell.triageRedactionLabel]]"></oj-bind-text>
+          </oj-button>
+          <oj-button on-oj-action="[[shell.saveCaseFromIntake]]" chroming="callToAction">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-checkmark"></span>
+            <oj-bind-text value="[[shell.caseSaveLabel]]"></oj-bind-text>
+          </oj-button>
+          <oj-button on-oj-action="[[shell.saveIssue]]" chroming="outlined">
+            Save Draft
+          </oj-button>
+        </div>
+      </div>
+      <div class="save-status output-status" data-bind="visible: shell.saveStatus">
+        <oj-bind-text value="[[shell.saveStatus]]"></oj-bind-text>
+      </div>
+      <div class="mail-composer" aria-label="Outlook Web email options">
+        <label class="email-control">
+          <span>To</span>
+          <input data-bind="value: shell.mailTo, valueUpdate: 'input'" aria-label="Email recipients" placeholder="name@example.com">
+        </label>
+        <oj-button on-oj-action="[[shell.emailTriage]]" chroming="callToAction">
+          <span slot="startIcon" class="outlook-logo-icon" aria-hidden="true"></span>
+          Outlook
+        </oj-button>
+      </div>
+      <div class="artifact-toolbar" aria-label="Generated output options">
+        <oj-button on-oj-action="[[shell.generateTriage]]" chroming="solid" disabled="[[shell.isAiGenerating]]">
+          Generate Triage Plan
+        </oj-button>
+        <oj-button on-oj-action="[[shell.generateClarifyingQuestions]]" chroming="solid" disabled="[[shell.isAiGenerating]]">
+          Generate Clarifying Questions
+        </oj-button>
+        <oj-button on-oj-action="[[shell.generateEscalationSummary]]" chroming="solid" disabled="[[shell.isAiGenerating]]">
+          Generate Escalation Summary
+        </oj-button>
+        <oj-button on-oj-action="[[shell.generateWeeklyFromIssue]]" chroming="solid" disabled="[[shell.isAiGenerating]]">
+          Generate Weekly Report Update
+        </oj-button>
+        <oj-button on-oj-action="[[shell.generateCustomerUpdate]]" chroming="solid" disabled="[[shell.isAiGenerating]]">
+          Generate Customer Update
+        </oj-button>
+      </div>
+      <div class="saved-drafts" data-bind="visible: shell.savedIssueCount() > 0">
+        <label class="format-control">
+          <span>Saved Draft</span>
+          <select
+            data-bind="options: shell.savedIssueOptions, optionsText: 'label', optionsValue: 'index', value: shell.selectedSavedIssueIndex"
+            aria-label="Saved issue drafts"></select>
+        </label>
+        <oj-button on-oj-action="[[shell.loadSavedIssue]]" chroming="outlined">
+          Load
+        </oj-button>
+      </div>
+      <div class="ai-loading-panel" data-bind="visible: shell.isGenerationFor('triage')" role="status" aria-live="polite">
+        <div class="ai-loading-heading">
+          <img src="css/images/oracle-o-logo.png" alt="" aria-hidden="true">
+          <div>
+            <strong>Oracle AI is working</strong>
+            <span data-bind="text: shell.generationMessage"></span>
+          </div>
+        </div>
+        <oj-progress-bar class="ai-loading-progress" value="-1"></oj-progress-bar>
+      </div>
+      <div class="text-output" data-bind="html: shell.triageOutputHtml, visible: !shell.isGenerationFor('triage')"></div>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,21 @@
+{
+  "name": "o-resolve",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Oracle JET version of O-Resolve: troubleshooting triage and reporting copilot.",
+  "scripts": {
+    "serve": "npm run serve:frontend",
+    "serve:frontend": "python3 -m http.server 8020 --directory ojet-mvvm",
+    "serve:backend": "cd backend && python3 -m uvicorn main:app --reload --port 8001",
+    "ollama:check": "python3 scripts/check_ollama.py",
+    "build": "npm run check",
+    "check": "node --check ojet-mvvm/js/main.js && node --check ojet-mvvm/js/appController.js && node --check ojet-mvvm/js/netassistApp.js && node --check ojet-mvvm/js/services/triageService.js && node --check ojet-mvvm/js/services/bomValidationService.js && node --check ojet-mvvm/js/services/onboardingService.js && node --check ojet-mvvm/js/viewModels/cases.js && node --check ojet-mvvm/js/viewModels/drafts.js && node --check ojet-mvvm/js/viewModels/evidence.js && node --check ojet-mvvm/js/viewModels/new-case.js && node --check ojet-mvvm/js/viewModels/weekly.js && node --check ojet-mvvm/js/viewModels/bom-validation.js && node --check ojet-mvvm/js/viewModels/multicloud-onboarding.js"
+  },
+  "dependencies": {
+    "@oracle/oraclejet": "20.1.0",
+    "@oracle/oraclejet-tooling": "20.1.1"
+  },
+  "devDependencies": {
+    "@oracle/ojet-cli": "20.1.0"
+  }
+}

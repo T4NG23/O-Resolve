@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1">
+  <title>O-Resolve</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <link rel="stylesheet" href="https://static.oracle.com/cdn/jet/20.1.0/default/css/redwood/oj-redwood-min.css" id="css">
+  <script>
+    (function () {
+      const version = String(Date.now());
+
+      window.__O_RESOLVE_ASSET_VERSION__ = version;
+      document.write('<link rel="stylesheet" href="css/app.css?v=' + encodeURIComponent(version) + '">');
+    }());
+  </script>
+</head>
+<body>
+  <div id="globalBody" class="app-page">
+    <header role="banner" class="app-header">
+      <div class="header-content">
+        <div class="brand-lockup">
+          <img class="oracle-mark" src="css/images/oracle_logo.svg" alt="Oracle">
+          <div class="brand-divider" aria-hidden="true"></div>
+          <div>
+            <h1 class="app-title" aria-label="O-Resolve">
+              <img class="app-title-mark" src="css/images/oracle-o-logo.png" alt="" aria-hidden="true">
+              <span class="app-title-text">-Resolve</span>
+            </h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <oj-button chroming="outlined" on-oj-action="[[resumeSelectedCase]]">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-info"></span>
+            Resume Case
+          </oj-button>
+          <oj-button chroming="callToAction" on-oj-action="[[openQuickCapture]]">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-edit"></span>
+            Quick Capture
+          </oj-button>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <oj-tab-bar
+        id="workspaceTabs"
+        class="app-tabbar oj-sm-condense"
+        aria-label="O-Resolve workspace"
+        selection="{{activeView}}"
+        edge="top"
+        layout="condense"
+        overflow="popup"
+        truncation="progressive">
+        <ul>
+          <li id="cases">
+            <a href="#">
+              <span class="oj-tabbar-item-icon oj-fwk-icon oj-fwk-icon-list"></span>
+              Cases
+            </a>
+          </li>
+          <li id="new-case">
+            <a href="#">
+              <span class="oj-tabbar-item-icon oj-fwk-icon oj-fwk-icon-plus"></span>
+              New Case
+            </a>
+          </li>
+          <li id="evidence">
+            <a href="#">
+              <span class="oj-tabbar-item-icon oj-fwk-icon oj-fwk-icon-filter"></span>
+              Evidence
+            </a>
+          </li>
+          <li id="drafts">
+            <a href="#">
+              <span class="oj-tabbar-item-icon oj-fwk-icon oj-fwk-icon-list"></span>
+              Drafts
+            </a>
+          </li>
+          <li id="weekly">
+            <a href="#">
+              <span class="oj-tabbar-item-icon oj-fwk-icon oj-fwk-icon-calendar"></span>
+              Weekly Report
+            </a>
+          </li>
+          <li id="bom-validation">
+            <a href="#">
+              <span class="oj-tabbar-item-icon oj-fwk-icon oj-fwk-icon-checkmark"></span>
+              Validate BOM
+            </a>
+          </li>
+          <li id="multicloud-onboarding">
+            <a href="#">
+              <span class="oj-tabbar-item-icon multicloud-tab-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false"><path d="M18.2 10.1A6.5 6.5 0 0 0 5.8 11.4 4.3 4.3 0 0 0 6.3 20h11.4a4.8 4.8 0 0 0 .5-9.9Zm-.5 8H6.3a2.3 2.3 0 0 1-.2-4.6l1.1.1.1-1.1a4.5 4.5 0 0 1 8.8-.9l.3 1.1 1.1-.1a2.8 2.8 0 0 1 .2 5.5Z"></path></svg>
+              </span>
+              Multicloud Onboarding
+            </a>
+          </li>
+        </ul>
+      </oj-tab-bar>
+
+      <main class="app-main" role="main">
+        <oj-module id="workspaceModule" class="workspace-module" config="[[moduleConfig]]"></oj-module>
+      </main>
+    </div>
+
+    <oj-dialog
+      id="deleteConfirmDialog"
+      class="delete-dialog"
+      dialog-title="[[deleteDialogTitle]]"
+      modality="modal"
+      cancel-behavior="none">
+      <div slot="body" class="delete-dialog-body">
+        <span class="delete-dialog-mark" aria-hidden="true">!</span>
+        <div>
+          <p><oj-bind-text value="[[deleteDialogMessage]]"></oj-bind-text></p>
+          <span class="delete-dialog-detail"><oj-bind-text value="[[deleteDialogDetail]]"></oj-bind-text></span>
+        </div>
+      </div>
+      <div slot="footer" class="delete-dialog-footer">
+        <oj-button chroming="outlined" on-oj-action="[[cancelPendingDelete]]">
+          Cancel
+        </oj-button>
+        <oj-button class="danger-confirm" chroming="callToAction" on-oj-action="[[confirmPendingDelete]]">
+          <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-cross"></span>
+          <oj-bind-text value="[[deleteDialogConfirmLabel]]"></oj-bind-text>
+        </oj-button>
+      </div>
+    </oj-dialog>
+
+    <oj-dialog
+      id="quickCaptureDialog"
+      class="quick-capture-dialog"
+      dialog-title="Quick Capture"
+      modality="modal"
+      cancel-behavior="icon">
+      <div slot="body" class="quick-capture-body">
+        <p>Paste an email excerpt, Slack update, or rough customer note. O-Resolve will add it to a new intake for you to complete.</p>
+        <oj-text-area
+          id="quickCaptureText"
+          label-hint="Captured note"
+          value="{{quickCaptureText}}"
+          rows="9"
+          placeholder="Paste the customer note, symptom, timeline, and anything already tried."></oj-text-area>
+        <span class="quick-capture-status" data-bind="visible: quickCaptureStatus">
+          <oj-bind-text value="[[quickCaptureStatus]]"></oj-bind-text>
+        </span>
+      </div>
+      <div slot="footer" class="delete-dialog-footer">
+        <oj-button chroming="outlined" on-oj-action="[[closeQuickCapture]]">
+          Cancel
+        </oj-button>
+        <oj-button chroming="callToAction" on-oj-action="[[addQuickCaptureToIntake]]">
+          <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-plus"></span>
+          Add to Intake
+        </oj-button>
+      </div>
+    </oj-dialog>
+  </div>
+
+  <script src="https://static.oracle.com/cdn/jet/20.1.0/3rdparty/require/require.js"></script>
+  <script>
+    (function () {
+      const version = window.__O_RESOLVE_ASSET_VERSION__ || String(Date.now());
+
+      document.write('<script src="js/main.js?v=' + encodeURIComponent(version) + '"><\/script>');
+    }());
+  </script>
+</body>
+</html>

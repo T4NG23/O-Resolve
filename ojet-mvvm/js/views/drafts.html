@@ -1,0 +1,102 @@
+<section class="app-section active-view">
+  <div class="section-heading">
+    <div>
+      <h2>Saved Drafts</h2>
+      <p>Review, redact, export, or reopen saved troubleshooting drafts.</p>
+    </div>
+    <div class="section-actions">
+      <span class="mini-pill">
+        <oj-bind-text value="[[shell.savedIssueCount]]"></oj-bind-text> saved
+      </span>
+      <oj-button chroming="callToAction" on-oj-action="[[shell.showNewCase]]">
+        <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-plus"></span>
+        New Draft
+      </oj-button>
+    </div>
+  </div>
+
+  <article class="app-card empty-state" data-bind="visible: shell.savedIssueCount() === 0">
+    <h3>No saved drafts yet</h3>
+    <p>Save a troubleshooting draft from the intake screen, then return here to manage it.</p>
+    <oj-button chroming="callToAction" on-oj-action="[[shell.showNewCase]]">
+      <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-plus"></span>
+      Create Draft
+    </oj-button>
+  </article>
+
+  <div class="draft-layout" data-bind="visible: shell.savedIssueCount() > 0">
+    <article class="app-card draft-list-card">
+      <div class="draft-list" data-bind="foreach: shell.issueHistory">
+        <button
+          class="draft-row"
+          type="button"
+          data-bind="
+            click: function () { $parent.shell.selectDraft($index()); },
+            css: { selected: $parent.shell.selectedDraft() && $parent.shell.selectedDraft().id === id }
+          ">
+          <span class="draft-date" data-bind="text: $parent.shell.formatDraftSavedAt(savedAt)"></span>
+          <strong data-bind="text: customer || 'Customer'"></strong>
+          <span class="draft-summary" data-bind="text: issueSummary || generatedTitle || 'Draft'"></span>
+          <span class="status-pill" data-bind="text: severity || 'Draft'"></span>
+        </button>
+      </div>
+    </article>
+
+    <article class="app-card output-card draft-output-card">
+      <div class="output-header">
+        <div>
+          <h3><oj-bind-text value="[[shell.selectedDraftTitle]]"></oj-bind-text></h3>
+          <p><oj-bind-text value="[[shell.selectedDraftMeta]]"></oj-bind-text></p>
+        </div>
+        <div class="output-actions">
+          <oj-button on-oj-action="[[shell.copyDraft]]" chroming="outlined">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-list"></span>
+            Copy
+          </oj-button>
+          <label class="format-control">
+            <span>Format</span>
+            <select data-bind="value: shell.draftExportFormat" aria-label="Draft export format">
+              <option value="pdf">PDF</option>
+              <option value="docx">DOCX</option>
+            </select>
+          </label>
+          <oj-button on-oj-action="[[shell.exportDraft]]" chroming="outlined">
+            Save As
+          </oj-button>
+          <oj-button on-oj-action="[[shell.redactSelectedDraft]]" chroming="outlined" title="Masks known form values, emails, URLs, IPs, IDs, and token-shaped text. Unredact restores the current-session original.">
+            <oj-bind-text value="[[shell.draftRedactionLabel]]"></oj-bind-text>
+          </oj-button>
+          <oj-button on-oj-action="[[shell.editSelectedDraft]]" chroming="callToAction">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-info"></span>
+            Edit Draft
+          </oj-button>
+          <oj-button class="danger-action" on-oj-action="[[shell.deleteSelectedDraft]]" chroming="outlined">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-cross"></span>
+            Delete Draft
+          </oj-button>
+        </div>
+      </div>
+
+      <div class="mail-composer" aria-label="Outlook Web email options">
+        <label class="email-control">
+          <span>To</span>
+          <input data-bind="value: shell.mailTo, valueUpdate: 'input'" aria-label="Email recipients" placeholder="name@example.com">
+        </label>
+        <oj-button on-oj-action="[[shell.emailDraft]]" chroming="callToAction">
+          <span slot="startIcon" class="outlook-logo-icon" aria-hidden="true"></span>
+          Outlook
+        </oj-button>
+      </div>
+
+      <dl class="detail-list draft-detail-list" data-bind="with: shell.selectedDraft">
+        <div><dt>Customer</dt><dd data-bind="text: customer || 'Not provided'"></dd></div>
+        <div><dt>Area</dt><dd data-bind="text: issueType || 'Troubleshooting'"></dd></div>
+        <div><dt>Environment</dt><dd data-bind="text: environment || 'Not provided'"></dd></div>
+        <div><dt>Saved</dt><dd data-bind="text: $parent.shell.formatDraftSavedAt(savedAt)"></dd></div>
+      </dl>
+
+      <span class="save-status"><oj-bind-text value="[[shell.draftStatus]]"></oj-bind-text></span>
+      <div class="text-output" data-bind="html: shell.selectedDraftOutputHtml"></div>
+    </article>
+  </div>
+</section>

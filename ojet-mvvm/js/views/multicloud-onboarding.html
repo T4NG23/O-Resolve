@@ -1,0 +1,148 @@
+<section class="app-section active-view readiness-workspace">
+  <div class="section-heading">
+    <div>
+      <span class="section-eyebrow">Delivery accelerator</span>
+      <h2>Multicloud Onboarding</h2>
+      <p>Build a consistent, owner-ready onboarding template for OCI and external cloud projects.</p>
+    </div>
+    <div class="section-actions">
+      <span class="mini-pill">Reusable template</span>
+      <oj-button chroming="outlined" on-oj-action="[[resetTemplate]]">Reset</oj-button>
+    </div>
+  </div>
+
+  <div class="readiness-hero multicloud-hero app-card">
+    <div>
+      <span class="readiness-kicker">One plan across cloud boundaries</span>
+      <h3>Turn architecture decisions into an onboarding checklist.</h3>
+      <p>Capture regions, connectivity, identity, security, data movement, operations, and validation owners in one structured handoff.</p>
+    </div>
+    <div class="cloud-route" aria-label="Multicloud connection">
+      <span>OCI</span><i></i><span>Partner cloud</span>
+    </div>
+  </div>
+
+  <div class="onboarding-builder" data-bind="visible: !hasPlan()">
+    <article class="app-card onboarding-form-card">
+      <div class="onboarding-form-intro">
+        <div>
+          <span class="section-eyebrow">Project setup</span>
+          <h3>Describe the onboarding project</h3>
+          <p>Provide what is known now. The generated plan will call out every remaining decision and owner.</p>
+        </div>
+        <span class="form-required-note">* Project name is required</span>
+      </div>
+
+      <div class="native-form-grid onboarding-fields">
+        <label class="span-2" data-bind="css: { 'native-field-missing': missingRequired }">
+          Project name *
+          <input type="text" data-bind="value: projectName, valueUpdate: 'input'" placeholder="Customer, program, and workload">
+          <small data-bind="visible: missingRequired">Enter a project name to generate the plan.</small>
+        </label>
+        <label>Customer / account<input type="text" data-bind="value: customer" placeholder="Customer or business unit"></label>
+        <label>Environment<select data-bind="value: environment"><option>Production</option><option>UAT</option><option>Test</option><option>Development</option><option>Disaster recovery</option></select></label>
+        <label>OCI region<input type="text" data-bind="value: ociRegion" placeholder="e.g. US East (Ashburn)"></label>
+        <label>Partner cloud<select data-bind="value: partnerCloud"><option value="azure">Microsoft Azure</option><option value="aws">Amazon Web Services</option><option value="gcp">Google Cloud</option><option value="other">Other</option></select></label>
+        <label>Partner region<input type="text" data-bind="value: partnerRegion" placeholder="e.g. East US"></label>
+        <label>Target onboarding date<input type="date" data-bind="value: targetDate"></label>
+        <label class="span-2">Workload and services<textarea rows="3" data-bind="value: workload" placeholder="ADB, OIC, applications, APIs, databases, analytics, file transfer, or other services"></textarea></label>
+      </div>
+
+      <div class="onboarding-subsection">
+        <div>
+          <span class="section-eyebrow">Architecture decisions</span>
+          <h3>Connectivity, identity, and controls</h3>
+        </div>
+        <div class="native-form-grid onboarding-fields">
+          <label>Connectivity model<select data-bind="value: connectivityMode"><option value="private">Dedicated private interconnect</option><option value="vpn">Site-to-site VPN</option><option value="public">Public endpoints with allowlisting</option></select></label>
+          <label>Provisioning method<select data-bind="value: provisioningMethod"><option>Terraform</option><option>OCI Resource Manager</option><option>OCI Console</option><option>CLI / API</option><option>Existing enterprise pipeline</option></select></label>
+          <label>Identity model<input type="text" data-bind="value: identityModel" placeholder="Federation, groups, service identities"></label>
+          <label>Data classification / residency<input type="text" data-bind="value: dataClassification" placeholder="Public, internal, confidential, regulated"></label>
+        </div>
+        <div class="decision-row">
+          <label class="native-check"><input type="checkbox" data-bind="checked: dataMigration"><span>Data migration or ongoing replication is required</span></label>
+          <label class="native-check"><input type="checkbox" data-bind="checked: disasterRecovery"><span>Cross-region or cross-cloud disaster recovery is required</span></label>
+        </div>
+      </div>
+
+      <div class="onboarding-form-actions">
+        <span>Generates 18 actionable checks across nine delivery workstreams, from foundation and network through resilience and operations.</span>
+        <button class="native-primary-button" type="button" data-bind="click: generatePlan">Generate onboarding plan</button>
+      </div>
+    </article>
+
+    <aside class="app-card scope-preview-card">
+      <span class="section-eyebrow">Included workstreams</span>
+      <h3>A complete delivery handoff</h3>
+      <ol class="scope-preview-list">
+        <li><b>01</b><span><strong>Foundation &amp; governance</strong><small>Accounts, regions, owners, milestones, tags, quotas</small></span></li>
+        <li><b>02</b><span><strong>Network &amp; DNS</strong><small>Connectivity, routing, CIDRs, allowlisting, validation</small></span></li>
+        <li><b>03</b><span><strong>Identity &amp; security</strong><small>Federation, privileged access, encryption, certificates</small></span></li>
+        <li><b>04</b><span><strong>Platform &amp; data</strong><small>BOM, automation, migration, capacity, reconciliation</small></span></li>
+        <li><b>05</b><span><strong>Resilience &amp; operations</strong><small>RPO/RTO, monitoring, incidents, runbooks, handoff</small></span></li>
+      </ol>
+    </aside>
+  </div>
+
+  <div class="onboarding-results" data-bind="if: plan">
+    <div class="onboarding-result-header app-card" data-bind="with: plan">
+      <div>
+        <span class="section-eyebrow">Generated onboarding plan</span>
+        <h3><oj-bind-text value="[[project]]"></oj-bind-text></h3>
+        <p><oj-bind-text value="[[routeLabel]]"></oj-bind-text></p>
+      </div>
+      <div class="output-actions">
+        <oj-button chroming="outlined" on-oj-action="[[$parent.editInputs]]">Edit inputs</oj-button>
+        <oj-button chroming="outlined" on-oj-action="[[$parent.copyPlan]]">Copy plan</oj-button>
+        <oj-button chroming="callToAction" on-oj-action="[[$parent.exportPlan]]">
+          <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-download"></span>
+          Export CSV
+        </oj-button>
+      </div>
+    </div>
+
+    <div class="validation-summary-grid" data-bind="with: plan">
+      <article class="app-card compact-metric-card"><span>Workstreams</span><strong><oj-bind-text value="[[workstreamCount]]"></oj-bind-text></strong><small>End-to-end coverage</small></article>
+      <article class="app-card compact-metric-card"><span>Checklist actions</span><strong><oj-bind-text value="[[taskCount]]"></oj-bind-text></strong><small>With owner and exit criteria</small></article>
+      <article class="app-card compact-metric-card ready-metric"><span>Ready to confirm</span><strong><oj-bind-text value="[[readyCount]]"></oj-bind-text></strong><small>Supported by current inputs</small></article>
+      <article class="app-card compact-metric-card missing-metric"><span>Input needed</span><strong><oj-bind-text value="[[blockerCount]]"></oj-bind-text></strong><small>Resolve before handoff</small></article>
+    </div>
+
+    <article class="app-card plan-context-card" data-bind="with: plan">
+      <dl>
+        <div><dt>Customer</dt><dd><oj-bind-text value="[[customer]]"></oj-bind-text></dd></div>
+        <div><dt>Environment</dt><dd><oj-bind-text value="[[environment]]"></oj-bind-text></dd></div>
+        <div><dt>Connectivity</dt><dd><oj-bind-text value="[[connectivity]]"></oj-bind-text></dd></div>
+        <div><dt>Target date</dt><dd><oj-bind-text value="[[targetDate]]"></oj-bind-text></dd></div>
+      </dl>
+    </article>
+
+    <article class="app-card findings-card">
+      <div class="output-header findings-header">
+        <div>
+          <span class="section-eyebrow">Owner-ready checklist</span>
+          <h3>Onboarding workplan</h3>
+          <p>Each action includes the required input and a measurable exit criterion.</p>
+        </div>
+        <label class="format-control">
+          <span>Show</span>
+          <select data-bind="value: filter" aria-label="Filter onboarding tasks"><option value="all">All actions</option><option value="missing">Input needed</option><option value="ready">Ready to confirm</option></select>
+        </label>
+      </div>
+
+      <div class="onboarding-task-list" data-bind="foreach: filteredTasks">
+        <article class="onboarding-task">
+          <div class="task-workstream"><span data-bind="text: workstream"></span><i class="finding-status" data-bind="text: status, css: statusClass"></i></div>
+          <div class="task-body">
+            <h4 data-bind="text: action"></h4>
+            <dl>
+              <div><dt>Owner</dt><dd data-bind="text: owner"></dd></div>
+              <div><dt>Required input</dt><dd data-bind="text: requiredInput"></dd></div>
+              <div><dt>Exit criteria</dt><dd data-bind="text: exitCriteria"></dd></div>
+            </dl>
+          </div>
+        </article>
+      </div>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,141 @@
+<section class="app-section active-view readiness-workspace">
+  <div class="section-heading">
+    <div>
+      <span class="section-eyebrow">Provisioning readiness</span>
+      <h2>BOM Validation</h2>
+      <p>Upload an Excel BOM and check shared infrastructure, core infrastructure, and PaaS requirements.</p>
+    </div>
+    <div class="section-actions">
+      <span class="mini-pill">Excel .xlsx</span>
+      <oj-button data-bind="visible: hasResult" chroming="outlined" on-oj-action="[[clearResult]]">Clear result</oj-button>
+    </div>
+  </div>
+
+  <div class="readiness-hero app-card">
+    <div>
+      <span class="readiness-kicker">Before provisioning begins</span>
+      <h3>Find information gaps early.</h3>
+      <p>O-Resolve recognizes service rows for ADB, APEX, OIC, OAC, and shared OCI infrastructure, then reports exactly what is ready and what still needs an owner.</p>
+    </div>
+    <div class="readiness-steps" aria-label="BOM validation workflow">
+      <span><b>1</b> Upload workbook</span>
+      <span><b>2</b> Review findings</span>
+      <span><b>3</b> Export checklist</span>
+    </div>
+  </div>
+
+  <div class="app-grid" data-bind="visible: !hasResult()">
+    <article class="app-card upload-card">
+      <div class="card-heading">
+        <div>
+          <span class="section-eyebrow">Source workbook</span>
+          <h3>Choose a BOM to validate</h3>
+        </div>
+      </div>
+      <label class="file-drop" for="bomWorkbookInput" data-bind="css: { 'is-loading': isParsing }">
+        <span class="file-drop-mark" aria-hidden="true">↑</span>
+        <strong data-bind="text: isParsing() ? 'Reading workbook…' : 'Drop or select an Excel workbook'"></strong>
+        <span>Workbook data stays in this browser.</span>
+        <input id="bomWorkbookInput" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-bind="event: { change: uploadWorkbook }, disable: isParsing">
+      </label>
+      <div class="inline-alert error-alert" data-bind="visible: errorMessage" role="alert">
+        <strong>Workbook could not be validated</strong>
+        <span data-bind="text: errorMessage"></span>
+      </div>
+      <div class="supported-services">
+        <span>ADB</span><span>APEX</span><span>OIC</span><span>OAC</span><span>OCI Core</span>
+      </div>
+    </article>
+
+    <article class="app-card readiness-summary-card">
+      <span class="section-eyebrow">Validation summary</span>
+      <div class="empty-validation-state">
+        <span class="empty-state-icon" aria-hidden="true">✓</span>
+        <h3>Ready for a workbook</h3>
+        <p>Upload a BOM to see completeness, service coverage, blocking gaps, and provisioning recommendations.</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="validation-results" data-bind="if: result">
+    <div class="validation-summary-grid" data-bind="with: result">
+      <article class="app-card score-card" data-bind="css: $parent.scoreClass">
+        <span>Provisioning readiness</span>
+        <strong><oj-bind-text value="[[score]]"></oj-bind-text>%</strong>
+        <small><oj-bind-text value="[[status]]"></oj-bind-text></small>
+      </article>
+      <article class="app-card compact-metric-card">
+        <span>Required fields</span>
+        <strong><oj-bind-text value="[[totalCount]]"></oj-bind-text></strong>
+        <small>Across detected services</small>
+      </article>
+      <article class="app-card compact-metric-card ready-metric">
+        <span>Present</span>
+        <strong><oj-bind-text value="[[readyCount]]"></oj-bind-text></strong>
+        <small>Found in workbook</small>
+      </article>
+      <article class="app-card compact-metric-card missing-metric">
+        <span>Missing</span>
+        <strong><oj-bind-text value="[[missingCount]]"></oj-bind-text></strong>
+        <small>Needs customer or SA input</small>
+      </article>
+    </div>
+
+    <article class="app-card workbook-banner" data-bind="with: result">
+      <div class="workbook-identity">
+        <span class="workbook-mark" aria-hidden="true">X</span>
+        <div>
+          <strong><oj-bind-text value="[[fileName]]"></oj-bind-text></strong>
+          <span data-bind="text: $parent.fileMeta"></span>
+        </div>
+      </div>
+      <dl>
+        <div><dt>Workbook profile</dt><dd><oj-bind-text value="[[profile]]"></oj-bind-text></dd></div>
+        <div><dt>Detected services</dt><dd data-bind="text: $parent.resultServiceSummary"></dd></div>
+        <div><dt>Sheets reviewed</dt><dd data-bind="text: sheetNames.join(', ')"></dd></div>
+      </dl>
+    </article>
+
+    <article class="app-card findings-card">
+      <div class="output-header findings-header">
+        <div>
+          <span class="section-eyebrow">Detailed checklist</span>
+          <h3>Provisioning findings</h3>
+          <p>Missing items are blockers until the responsible sales or solution architecture owner confirms them.</p>
+        </div>
+        <div class="output-actions">
+          <label class="format-control">
+            <span>Show</span>
+            <select data-bind="value: filter" aria-label="Filter validation findings">
+              <option value="all">All fields</option>
+              <option value="missing">Missing only</option>
+              <option value="ready">Present only</option>
+            </select>
+          </label>
+          <oj-button chroming="outlined" on-oj-action="[[copyMissing]]">Copy missing</oj-button>
+          <oj-button chroming="callToAction" on-oj-action="[[exportChecklist]]">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-download"></span>
+            Export CSV
+          </oj-button>
+        </div>
+      </div>
+
+      <div class="findings-table" role="table" aria-label="BOM validation findings">
+        <div class="finding-row finding-head" role="row">
+          <span role="columnheader">Service</span>
+          <span role="columnheader">Required information</span>
+          <span role="columnheader">Status</span>
+          <span role="columnheader">Value / next action</span>
+        </div>
+        <div data-bind="foreach: filteredFindings">
+          <div class="finding-row" role="row">
+            <span class="service-chip" role="cell" data-bind="text: service"></span>
+            <strong role="cell" data-bind="text: field"></strong>
+            <span role="cell"><i class="finding-status" data-bind="text: status === 'ready' ? 'Present' : 'Missing', css: status"></i></span>
+            <span class="finding-detail" role="cell" data-bind="text: value || recommendation"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

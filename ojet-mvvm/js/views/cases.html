@@ -1,0 +1,97 @@
+<section class="app-section active-view">
+  <div class="section-heading">
+    <div>
+      <h2>Case Workspace</h2>
+      <p>Track customer troubleshooting issues, status, evidence, and next steps.</p>
+    </div>
+    <div class="section-actions">
+      <oj-button chroming="outlined" on-oj-action="[[shell.showEvidence]]">
+        <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-filter"></span>
+        Analyze Evidence
+      </oj-button>
+      <oj-button chroming="callToAction" on-oj-action="[[shell.showNewCase]]">
+        <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-plus"></span>
+        Create Case
+      </oj-button>
+    </div>
+  </div>
+
+  <div class="metric-grid">
+    <article class="metric-card">
+      <span>Active Cases</span>
+      <strong><oj-bind-text value="[[shell.caseCount]]"></oj-bind-text></strong>
+    </article>
+    <article class="metric-card">
+      <span>High Severity</span>
+      <strong><oj-bind-text value="[[shell.highSeverityCount]]"></oj-bind-text></strong>
+    </article>
+    <article class="metric-card">
+      <span>Waiting On Evidence</span>
+      <strong><oj-bind-text value="[[shell.evidenceWaitCount]]"></oj-bind-text></strong>
+    </article>
+    <article class="metric-card">
+      <span>Saved Drafts</span>
+      <strong><oj-bind-text value="[[shell.savedIssueCount]]"></oj-bind-text></strong>
+    </article>
+  </div>
+
+  <article class="app-card empty-state" data-bind="visible: shell.caseCount() === 0">
+    <h3>No active cases</h3>
+    <p>Create a case or save a draft from the intake screen.</p>
+    <oj-button chroming="callToAction" on-oj-action="[[shell.showNewCase]]">
+      <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-plus"></span>
+      Create Case
+    </oj-button>
+  </article>
+
+  <div class="case-layout" data-bind="visible: shell.caseCount() > 0">
+    <article class="app-card table-card">
+      <div class="case-list" data-bind="foreach: shell.cases" aria-label="Active customer cases">
+        <button
+          class="case-row"
+          type="button"
+          data-bind="
+            click: function () { $parent.shell.selectCase($data); },
+            css: { selected: $parent.shell.isSelectedCase($data) }
+          ">
+          <span class="case-id">#<oj-bind-text value="[[$parent.shell.caseDisplayNumber($data)]]"></oj-bind-text></span>
+          <span class="case-main">
+            <strong><oj-bind-text value="[[customer]]"></oj-bind-text></strong>
+            <span><oj-bind-text value="[[title]]"></oj-bind-text></span>
+          </span>
+          <span class="status-stack">
+            <span class="status-pill" data-bind="text: severity, css: severityClass"></span>
+            <span class="status-text" data-bind="text: status"></span>
+          </span>
+        </button>
+      </div>
+    </article>
+
+    <article class="app-card case-detail">
+      <div class="output-header">
+        <div>
+          <h3><oj-bind-text value="[[shell.selectedCustomer]]"></oj-bind-text></h3>
+          <p><oj-bind-text value="[[shell.selectedTitle]]"></oj-bind-text></p>
+        </div>
+        <span class="status-pill" data-bind="css: shell.selectedSeverityClass">
+          <oj-bind-text value="[[shell.selectedSeverity]]"></oj-bind-text>
+        </span>
+      </div>
+      <dl class="detail-list">
+        <div><dt>Environment</dt><dd><oj-bind-text value="[[shell.selectedEnvironment]]"></oj-bind-text></dd></div>
+        <div><dt>Status</dt><dd><oj-bind-text value="[[shell.selectedStatus]]"></oj-bind-text></dd></div>
+        <div><dt>Next Step</dt><dd><oj-bind-text value="[[shell.selectedNextStep]]"></oj-bind-text></dd></div>
+      </dl>
+      <div class="detail-actions">
+        <oj-button chroming="callToAction" on-oj-action="[[shell.loadSelectedCase]]">
+          <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-info"></span>
+          Use As Intake Draft
+        </oj-button>
+        <oj-button class="danger-action" chroming="outlined" on-oj-action="[[shell.deleteSelectedCase]]">
+          <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-cross"></span>
+          Delete Case
+        </oj-button>
+      </div>
+    </article>
+  </div>
+</section>

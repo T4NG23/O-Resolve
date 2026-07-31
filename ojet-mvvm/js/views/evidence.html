@@ -1,0 +1,73 @@
+<section class="app-section active-view">
+  <div class="section-heading">
+    <div>
+      <h2>Evidence Analyzer</h2>
+      <p>Summarize diagnostic outputs while keeping facts separate from assumptions.</p>
+    </div>
+    <oj-button on-oj-action="[[shell.analyzeEvidence]]" chroming="callToAction" disabled="[[shell.isAiGenerating]]">
+      <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-filter"></span>
+      Analyze Evidence
+    </oj-button>
+  </div>
+
+  <div class="app-grid">
+    <oj-form-layout
+      class="app-card jet-form-card"
+      max-columns="1"
+      label-edge="top"
+      label-wrapping="wrap"
+      user-assistance-density="compact">
+      <oj-input-text label-hint="Failing Operation / Protocol / Port" value="{{shell.evidenceProtocolPort}}"></oj-input-text>
+      <oj-text-area label-hint="Diagnostic Output Or Investigation Notes" value="{{shell.evidenceText}}" rows="16"></oj-text-area>
+    </oj-form-layout>
+
+    <article class="app-card output-card">
+      <div class="output-header">
+        <div>
+          <h3>Evidence Summary</h3>
+          <p><oj-bind-text value="[[shell.evidenceMeta]]"></oj-bind-text></p>
+        </div>
+        <div class="output-actions">
+          <oj-button on-oj-action="[[shell.copyEvidence]]" chroming="outlined">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-list"></span>
+            Copy
+          </oj-button>
+          <label class="format-control">
+            <span>Format</span>
+            <select data-bind="value: shell.evidenceExportFormat" aria-label="Evidence export format">
+              <option value="pdf">PDF</option>
+              <option value="docx">DOCX</option>
+            </select>
+          </label>
+          <oj-button on-oj-action="[[shell.exportEvidence]]" chroming="outlined">
+            Save As
+          </oj-button>
+          <oj-button on-oj-action="[[shell.redactEvidenceOutput]]" chroming="outlined" title="Masks known form values, emails, URLs, IPs, IDs, and token-shaped text. Unredact restores the current-session original.">
+            <oj-bind-text value="[[shell.evidenceRedactionLabel]]"></oj-bind-text>
+          </oj-button>
+        </div>
+      </div>
+      <div class="mail-composer" aria-label="Outlook Web email options">
+        <label class="email-control">
+          <span>To</span>
+          <input data-bind="value: shell.mailTo, valueUpdate: 'input'" aria-label="Email recipients" placeholder="name@example.com">
+        </label>
+        <oj-button on-oj-action="[[shell.emailEvidence]]" chroming="callToAction">
+          <span slot="startIcon" class="outlook-logo-icon" aria-hidden="true"></span>
+          Outlook
+        </oj-button>
+      </div>
+      <div class="ai-loading-panel" data-bind="visible: shell.isGenerationFor('evidence')" role="status" aria-live="polite">
+        <div class="ai-loading-heading">
+          <img src="css/images/oracle-o-logo.png" alt="" aria-hidden="true">
+          <div>
+            <strong>Oracle AI is working</strong>
+            <span data-bind="text: shell.generationMessage"></span>
+          </div>
+        </div>
+        <oj-progress-bar class="ai-loading-progress" value="-1"></oj-progress-bar>
+      </div>
+      <div class="text-output" data-bind="html: shell.evidenceOutputHtml, visible: !shell.isGenerationFor('evidence')"></div>
+    </article>
+  </div>
+</section>

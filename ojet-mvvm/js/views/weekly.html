@@ -1,0 +1,84 @@
+<section class="app-section active-view">
+  <div class="section-heading">
+    <div>
+      <h2>Weekly Report Builder</h2>
+      <p>Turn case notes and troubleshooting updates into a manager-ready weekly summary.</p>
+    </div>
+    <oj-button on-oj-action="[[shell.generateWeekly]]" chroming="callToAction" disabled="[[shell.isAiGenerating]]">
+      <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-calendar"></span>
+      Generate Report
+    </oj-button>
+  </div>
+
+  <div class="app-grid">
+    <oj-form-layout
+      class="app-card jet-form-card"
+      max-columns="1"
+      label-edge="top"
+      label-wrapping="wrap"
+      user-assistance-density="compact">
+      <div class="weekly-template-picker">
+        <label class="format-control">
+          <span>Report Format</span>
+          <select data-bind="value: shell.weeklyTemplate" aria-label="Weekly report format">
+            <option value="tam_update">Standard TAM Update</option>
+            <option value="executive_brief">Executive Brief</option>
+            <option value="customer_success">Customer Success Update</option>
+            <option value="operations_handoff">Operational Handoff</option>
+          </select>
+        </label>
+        <p>Choose the audience and structure before generating the report.</p>
+      </div>
+      <oj-text-area label-hint="Weekly Notes" value="{{shell.weeklyNotes}}" rows="16"></oj-text-area>
+    </oj-form-layout>
+
+    <article class="app-card output-card">
+      <div class="output-header">
+        <div>
+          <h3>Weekly Summary</h3>
+          <p><oj-bind-text value="[[shell.weeklyMeta]]"></oj-bind-text></p>
+        </div>
+        <div class="output-actions">
+          <oj-button on-oj-action="[[shell.copyWeekly]]" chroming="outlined">
+            <span slot="startIcon" class="oj-fwk-icon oj-fwk-icon-list"></span>
+            Copy
+          </oj-button>
+          <label class="format-control">
+            <span>Format</span>
+            <select data-bind="value: shell.weeklyExportFormat" aria-label="Weekly export format">
+              <option value="pdf">PDF</option>
+              <option value="docx">DOCX</option>
+            </select>
+          </label>
+          <oj-button on-oj-action="[[shell.exportWeekly]]" chroming="outlined">
+            Save As
+          </oj-button>
+          <oj-button on-oj-action="[[shell.redactWeeklyOutput]]" chroming="outlined" title="Masks known form values, emails, URLs, IPs, IDs, and token-shaped text. Unredact restores the current-session original.">
+            <oj-bind-text value="[[shell.weeklyRedactionLabel]]"></oj-bind-text>
+          </oj-button>
+        </div>
+      </div>
+      <div class="mail-composer" aria-label="Outlook Web email options">
+        <label class="email-control">
+          <span>To</span>
+          <input data-bind="value: shell.mailTo, valueUpdate: 'input'" aria-label="Email recipients" placeholder="name@example.com">
+        </label>
+        <oj-button on-oj-action="[[shell.emailWeekly]]" chroming="callToAction">
+          <span slot="startIcon" class="outlook-logo-icon" aria-hidden="true"></span>
+          Outlook
+        </oj-button>
+      </div>
+      <div class="ai-loading-panel" data-bind="visible: shell.isGenerationFor('weekly')" role="status" aria-live="polite">
+        <div class="ai-loading-heading">
+          <img src="css/images/oracle-o-logo.png" alt="" aria-hidden="true">
+          <div>
+            <strong>Oracle AI is working</strong>
+            <span data-bind="text: shell.generationMessage"></span>
+          </div>
+        </div>
+        <oj-progress-bar class="ai-loading-progress" value="-1"></oj-progress-bar>
+      </div>
+      <div class="text-output" data-bind="html: shell.weeklyOutputHtml, visible: !shell.isGenerationFor('weekly')"></div>
+    </article>
+  </div>
+</section>
